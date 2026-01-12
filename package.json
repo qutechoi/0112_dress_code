@@ -1,5 +1,5 @@
 {
-  "name": "4cut-manhwa-generator",
+  "name": "weather-outfit-recommender",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -12,8 +12,7 @@
     "@google/genai": "^0.4.0",
     "next": "^14.2.0",
     "react": "^18.3.0",
-    "react-dom": "^18.3.0",
-    "html-to-image": "^1.11.11"
+    "react-dom": "^18.3.0"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",

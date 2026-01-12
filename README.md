@@ -1,22 +1,22 @@
-# 4컷 만화 생성기 🎨
+# 날씨별 옷차림 추천 AI 👔☀️
 
-사자성어나 원하는 주제를 입력하면 AI가 자동으로 재미있는 4컷 만화를 생성해주는 웹 애플리케이션입니다.
+오늘의 날씨와 기온에 맞는 완벽한 옷차림을 AI가 추천해주는 웹 애플리케이션입니다.
 
 ## 주요 기능
 
-- 📝 사자성어 또는 자유 주제 입력
-- 🤖 AI 기반 스토리 자동 생성 (Google Gemini)
-- 🎨 각 컷마다 이미지 자동 생성
-- 📥 PNG/JPG 형식으로 다운로드
-- 🖼️ 깔끔한 4컷 만화 레이아웃
+- 🌤️ **날씨 선택**: 맑음, 흐림, 비, 눈, 바람
+- 🌡️ **기온 선택**: 매우 추움 ~ 더움 (6단계)
+- 👥 **성별 선택**: 남성, 여성
+- 🤖 **AI 이미지 생성**: Google Gemini를 활용한 실제 옷차림 이미지
+- 📋 **상세 추천**: 상의, 하의, 아우터, 신발, 악세서리 등 자세한 착용 아이템 안내
+- 🎨 **컬러 추천**: 날씨와 계절에 어울리는 컬러 팔레트 제공
 
 ## 기술 스택
 
-- **Frontend**: Next.js 14 (App Router), React, TypeScript
+- **Frontend**: Next.js 14 (App Router), React 18, TypeScript
 - **Styling**: Tailwind CSS
-- **AI**: Google Gemini 2.5 Flash (스토리 생성)
-- **Image Generation**: Google Gemini 2.5 Flash Image / Nano Banana (고품질 이미지 생성)
-- **Image Processing**: html-to-image (다운로드 기능)
+- **AI**: Google Gemini 2.0 Flash Exp (이미지 생성) / Imagen 3.0 (fallback)
+- **API**: Next.js API Routes
 
 ## 시작하기
 
@@ -24,7 +24,7 @@
 
 ```bash
 git clone <repository-url>
-cd 0108_4cut_manhwa
+cd 0112_dress_code
 ```
 
 ### 2. 의존성 설치
@@ -39,14 +39,9 @@ pnpm install
 
 ### 3. 환경 변수 설정
 
-`.env.example` 파일을 `.env`로 복사하고 Google API 키를 입력하세요:
+프로젝트 루트에 `.env.local` 파일을 생성하고 Google API 키를 입력하세요:
 
 ```bash
-cp .env.example .env
-```
-
-`.env` 파일 내용:
-```
 GOOGLE_API_KEY=your_google_api_key_here
 ```
 
@@ -64,99 +59,102 @@ pnpm dev
 
 ## Google API 키 발급 방법
 
-1. [Google AI Studio](https://makersuite.google.com/app/apikey) 접속
-2. 로그인 후 "Get API Key" 클릭
+1. [Google AI Studio](https://aistudio.google.com/app/apikey) 접속
+2. 로그인 후 "Get API Key" 또는 "Create API Key" 클릭
 3. 새 API 키 생성
-4. 생성된 키를 `.env` 파일에 입력
+4. 생성된 키를 `.env.local` 파일에 입력
 
 ## 사용 방법
 
 1. 웹 페이지 접속
-2. 입력란에 사자성어 또는 원하는 주제 입력
-   - 예: "새옹지마", "고진감래", "강아지의 하루" 등
-3. "4컷 만화 생성하기" 버튼 클릭
-4. AI가 스토리와 이미지를 생성할 때까지 대기
-5. 생성된 만화 확인
-6. 원하는 형식(PNG/JPG)으로 다운로드
+2. **성별 선택**: 남성 또는 여성 선택
+3. **날씨 선택**: 오늘의 날씨 선택 (맑음, 흐림, 비, 눈, 바람)
+4. **기온 선택**: 현재 기온 범위 선택
+5. "옷차림 추천받기" 버튼 클릭
+6. AI가 생성한 옷차림 이미지와 상세 추천 확인
 
 ## 프로젝트 구조
 
 ```
-0108_4cut_manhwa/
+0112_dress_code/
 ├── src/
 │   ├── app/
 │   │   ├── api/
-│   │   │   ├── generate-story/    # 스토리 생성 API
 │   │   │   └── generate-image/    # 이미지 생성 API
 │   │   ├── globals.css
 │   │   ├── layout.tsx
 │   │   └── page.tsx               # 메인 페이지
-│   ├── components/
-│   │   └── ComicPanel.tsx         # 4컷 만화 레이아웃
 │   └── lib/
 │       └── gemini.ts              # Gemini API 유틸리티
-├── .env.example
+├── .env.local                      # 환경 변수 (직접 생성 필요)
 ├── package.json
 └── README.md
 ```
 
-## Gemini 2.5 Flash Image 이미지 생성
+## 옷차림 추천 로직
 
-이 프로젝트는 **Google Gemini 2.5 Flash Image** (일명 "Nano Banana")를 사용하여 고품질 만화 이미지를 생성합니다.
+### 기온별 추천
+
+- **매우 추움 (-10°C 이하)**: 두꺼운 패딩, 목도리, 장갑, 방한 부츠
+- **추움 (-10°C ~ 5°C)**: 패딩/코트, 스웨터, 부츠
+- **쌀쌀함 (5°C ~ 15°C)**: 가벼운 자켓, 긴팔 셔츠
+- **선선함 (15°C ~ 20°C)**: 얇은 가디건, 긴팔 티셔츠
+- **따뜻함 (20°C ~ 28°C)**: 반팔 셔츠, 가벼운 바지
+- **더움 (28°C 이상)**: 반팔/민소매, 반바지, 샌들
+
+### 날씨별 추가 아이템
+
+- **비**: 방수 재킷, 우산, 방수 부츠
+- **눈**: 방한 장갑, 스노우 부츠
+- **바람**: 바람막이 재킷
+
+### 성별 고려
+
+- 남성과 여성에 따라 상의, 하의, 아우터 스타일이 다르게 추천됩니다
+- 각 성별에 맞는 한국식 스트릿 패션 스타일로 이미지 생성
+
+## AI 이미지 생성
+
+이 프로젝트는 **Google Gemini 2.0 Flash Experimental** 모델을 사용하여 고품질 패션 이미지를 생성합니다.
 
 ### 주요 특징
-- 🎨 최신 Gemini 2.5 Flash Image 모델 사용
-- 🖼️ 고품질 이미지 생성
-- 🎭 만화/카툰 스타일 최적화
-- 💰 저렴한 비용 (Gemini API 요금제)
+
+- 🎨 전신 패션 포트레이트 스타일
+- 👔 실제 착용 가능한 현실적인 옷차림
+- 🌍 한국 스트릿 패션 스타일 최적화
+- 💰 효율적인 비용 (Gemini API)
 - ⚡ 빠른 생성 속도
 
-### 설정 방법
+### 이미지 프롬프트 구조
 
-Gemini 2.5 Flash Image는 Gemini API를 통해 제공되므로 별도 설정 없이 동일한 API 키로 사용 가능합니다.
+각 추천 옷차림에 대해 다음 정보가 포함된 프롬프트를 생성합니다:
 
-`src/lib/gemini.ts:71`에서 모델 설정을 확인할 수 있습니다:
-```typescript
-model: 'gemini-2.5-flash-image'  // Nano Banana 모델
-```
+- 캐릭터 설명 (연령, 성별, 외모)
+- 날씨 및 기온 정보
+- 착용 아이템 (상의, 하의, 아우터, 신발, 악세서리)
+- 컬러 팔레트
+- 스타일 키워드
+- 배경 설정 (날씨에 맞는 도시 배경)
 
-### 이미지 커스터마이징
+## 기술적 특징
 
-`src/lib/gemini.ts:68`에서 이미지 스타일을 조정할 수 있습니다:
-```typescript
-const enhancedPrompt = `${prompt}, vibrant cartoon style, clean lines, bright colors, comic book art, manga illustration, fun and engaging`;
-```
+### TypeScript 완전 지원
 
-### Python 예제와의 비교
+- 모든 컴포넌트 및 함수에 타입 정의
+- 날씨, 기온, 성별에 대한 강타입 지원
+- API 응답에 대한 인터페이스 정의
 
-Python:
-```python
-from google import genai
+### 반응형 디자인
 
-client = genai.Client()
-response = client.models.generate_content(
-    model="gemini-2.5-flash-image",
-    contents=[prompt],
-)
+- 모바일, 태블릿, 데스크톱 모두 지원
+- Tailwind CSS를 활용한 깔끔한 UI/UX
+- 그라데이션 배경과 현대적인 카드 디자인
 
-for part in response.parts:
-    if part.inline_data is not None:
-        image = part.as_image()
-```
+### 에러 처리
 
-JavaScript/TypeScript (이 프로젝트):
-```typescript
-const response = await ai.models.generateContent({
-  model: 'gemini-2.5-flash-image',
-  contents: [prompt],
-});
-
-for (const part of response.candidates[0].content.parts) {
-  if (part.inlineData && part.inlineData.data) {
-    const imageBase64 = part.inlineData.data;
-  }
-}
-```
+- Gemini 2.0 Flash 실패 시 Imagen 3.0으로 자동 fallback
+- 사용자 친화적인 에러 메시지
+- API 요청 실패에 대한 명확한 피드백
 
 ## 라이선스
 

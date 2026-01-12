@@ -2,8 +2,8 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: '4컷 만화 생성기',
-  description: '사자성어와 주제로 재미있는 4컷 만화를 AI가 만들어드립니다',
+  title: '날씨별 옷차림 추천 AI',
+  description: '오늘의 날씨와 기온에 맞는 완벽한 옷차림을 AI가 추천해드립니다',
 };
 
 export default function RootLayout({

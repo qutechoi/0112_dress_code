@@ -1,54 +1,74 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { generateImage, buildPanelImagePrompt, type PanelStory } from '@/lib/gemini';
+import {
+  generateOutfitImage,
+  generateOutfitRecommendation,
+  buildOutfitPrompt,
+} from '@/lib/gemini';
+import type {
+  WeatherCondition,
+  TemperatureRange,
+  Gender,
+} from '@/lib/types';
 
 /**
  * POST /api/generate-image
- * Generate an image using Gemini 2.0 Flash (with Imagen 3 fallback)
+ * Generate outfit image based on weather, temperature, and gender
  *
- * @param request - Request body can contain either:
- *   - { story: PanelStory, panelNumber: 1|2|3|4 } - Recommended for panel generation
- *   - { prompt: string } - Direct prompt (backward compatibility)
- * @returns Base64 encoded image data or error response
+ * @param request - Request body should contain:
+ *   - { weather: WeatherCondition, temperature: TemperatureRange, gender: Gender }
+ * @returns Base64 encoded image data and outfit recommendation
  */
 export async function POST(request: NextRequest) {
+  console.log('🟢 API 라우트 호출됨');
+
   try {
     const body = await request.json();
+    console.log('🟢 요청 바디:', body);
 
-    let imagePrompt: string;
+    const { weather, temperature, gender } = body as {
+      weather: WeatherCondition;
+      temperature: TemperatureRange;
+      gender: Gender;
+    };
 
-    // 새로운 방식: story 객체와 panelNumber로 프롬프트 생성
-    if (body.story && body.panelNumber) {
-      const { story, panelNumber } = body as {
-        story: PanelStory;
-        panelNumber: 1 | 2 | 3 | 4;
-      };
-      
-      imagePrompt = buildPanelImagePrompt(story, panelNumber);
-      console.log(`Generating panel ${panelNumber}:`, imagePrompt.substring(0, 200) + '...');
-    }
-    // 기존 방식: prompt 직접 전달 (하위 호환성)
-    else if (body.prompt) {
-      imagePrompt = body.prompt;
-    }
-    else {
+    // Validate input
+    if (!weather || !temperature || !gender) {
+      console.log('❌ 유효성 검사 실패');
       return NextResponse.json(
-        { error: 'Either (story + panelNumber) or prompt is required' },
+        { error: 'Weather, temperature, and gender are required' },
         { status: 400 }
       );
     }
 
-    // Generate image
-    const imageBase64 = await generateImage(imagePrompt);
+    console.log(`🟢 옷차림 생성 시작: ${gender}, ${weather}, ${temperature}`);
 
-    // Return base64 image data
+    // Generate outfit recommendation
+    console.log('🟢 추천 생성 중...');
+    const recommendation = generateOutfitRecommendation(weather, temperature, gender);
+    console.log('🟢 추천 생성 완료:', recommendation);
+
+    // Build prompt for image generation
+    console.log('🟢 프롬프트 생성 중...');
+    const imagePrompt = buildOutfitPrompt(recommendation);
+    console.log('🟢 프롬프트:', imagePrompt.substring(0, 200) + '...');
+
+    // Generate image
+    console.log('🟢 이미지 생성 시작...');
+    const imageBase64 = await generateOutfitImage(imagePrompt);
+    console.log('🟢 이미지 생성 완료 (길이:', imageBase64.length, ')');
+
+    // Return base64 image data and recommendation
     return NextResponse.json({
-      imageUrl: `data:image/png;base64,${imageBase64}`
+      imageUrl: `data:image/png;base64,${imageBase64}`,
+      recommendation,
     });
 
   } catch (error: any) {
-    console.error('Error generating image:', error);
+    console.error('❌ API 오류:', error);
+    console.error('❌ 오류 메시지:', error.message);
+    console.error('❌ 오류 스택:', error.stack);
     return NextResponse.json(
-      { error: error.message || 'Failed to generate image' },
+      { error: error.message || 'Failed to generate outfit image' },
       { status: 500 }
     );
   }

@@ -1,221 +1,182 @@
+/**
+ * SERVER-ONLY MODULE
+ * This file contains Google Gemini AI integration and must never be imported by client components.
+ * For types and constants, import from @/lib/types instead.
+ */
+
 import { GoogleGenAI } from '@google/genai';
+import {
+  WEATHER_CONDITIONS,
+  TEMPERATURE_RANGES,
+  GENDER_OPTIONS,
+  type WeatherCondition,
+  type TemperatureRange,
+  type Gender,
+  type OutfitRecommendation,
+} from './types';
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GOOGLE_API_KEY,
 });
 
 /**
- * Art styles for random selection
+ * Generate outfit recommendation based on weather, temperature, and gender
  */
-const ART_STYLES = [
-  {
-    name: "일본 만화 스타일",
-    prompt: "Japanese manga style, black and white with screentones, expressive characters, clean ink lines"
-  },
-  {
-    name: "지브리 스타일",
-    prompt: "Studio Ghibli style, soft watercolor, warm colors, gentle expressions, detailed backgrounds"
-  },
-  {
-    name: "심슨 스타일",
-    prompt: "The Simpsons cartoon style, yellow skin, bold outlines, simple shapes, flat colors"
-  },
-  {
-    name: "한국 웹툰 스타일",
-    prompt: "Korean webtoon style, clean digital art, vibrant colors, manhwa aesthetic, detailed expressions"
-  },
-  {
-    name: "신문 만화 스타일",
-    prompt: "Classic newspaper comic strip style, simple clean lines, minimal shading, like Peanuts or Calvin and Hobbes"
-  },
-  {
-    name: "픽사 스타일",
-    prompt: "Disney Pixar 3D animation style, rounded shapes, expressive eyes, colorful and polished"
-  }
-];
+export function generateOutfitRecommendation(
+  weather: WeatherCondition,
+  temperature: TemperatureRange,
+  gender: Gender
+): OutfitRecommendation {
+  const weatherLabel = WEATHER_CONDITIONS.find(w => w.value === weather)?.label || '';
+  const tempData = TEMPERATURE_RANGES.find(t => t.value === temperature);
+  const genderLabel = GENDER_OPTIONS.find(g => g.value === gender)?.label || '';
 
-/**
- * Panel story interface
- */
-export interface PanelStory {
-  title: string;
-  style: {
-    name: string;
-    prompt: string;
-  };
-  character: {
-    name: string;
-    appearance: string;
-    personality: string;
-  };
-  supportingCharacter: {
-    name: string;
-    appearance: string;
-  } | null;
-  setting: string;
-  panels: {
-    panel1: {
-      korean: string;
-      dialogue: string;
-      action: string;
-      emotion: string;
+  // 날씨와 기온에 따른 옷차림 추천
+  let outfit: OutfitRecommendation['outfit'];
+  let colors: string[];
+  let style: string;
+  let description: string;
+
+  if (temperature === 'very-cold') {
+    outfit = {
+      top: gender === 'male' ? 'thick turtleneck sweater or thermal shirt' : 'thick knit sweater or warm blouse',
+      bottom: gender === 'male' ? 'thick jeans or thermal pants' : 'thick pants or warm jeans with thermal leggings',
+      outerwear: 'heavy down jacket or long padded coat, scarf, beanie',
+      accessories: ['wool scarf', 'warm beanie', 'thick gloves', 'ear muffs'],
+      footwear: 'insulated winter boots or thick sneakers with warm socks',
     };
-    panel2: {
-      korean: string;
-      dialogue: string;
-      action: string;
-      emotion: string;
+    colors = ['black', 'navy', 'dark gray', 'burgundy'];
+    style = 'Winter layering style';
+    description = '극한의 추위에 대비한 완벽한 방한 룩';
+  } else if (temperature === 'cold') {
+    outfit = {
+      top: gender === 'male' ? 'long-sleeve shirt with sweater' : 'knit sweater or warm cardigan',
+      bottom: gender === 'male' ? 'jeans or chinos' : 'jeans or warm pants',
+      outerwear: 'padded jacket or wool coat',
+      accessories: ['scarf', 'beanie or cap', 'gloves'],
+      footwear: 'boots or sneakers',
     };
-    panel3: {
-      korean: string;
-      dialogue: string;
-      action: string;
-      emotion: string;
+    colors = ['camel', 'beige', 'brown', 'navy'];
+    style = 'Classic winter casual';
+    description = '추운 날씨에 따뜻하면서도 스타일리시한 코디';
+  } else if (temperature === 'cool') {
+    outfit = {
+      top: gender === 'male' ? 'light sweater or long-sleeve shirt' : 'light cardigan or knit top',
+      bottom: gender === 'male' ? 'jeans or cotton pants' : 'jeans or comfortable pants',
+      outerwear: 'light jacket or windbreaker',
+      accessories: ['light scarf'],
+      footwear: 'sneakers or loafers',
     };
-    panel4: {
-      korean: string;
-      dialogue: string;
-      action: string;
-      emotion: string;
+    colors = ['olive', 'beige', 'light gray', 'soft pink'];
+    style = 'Spring/Autumn casual';
+    description = '쌀쌀한 날씨에 적당한 가벼운 레이어링';
+  } else if (temperature === 'mild') {
+    outfit = {
+      top: gender === 'male' ? 'long-sleeve shirt or thin sweater' : 'light blouse or thin knit',
+      bottom: gender === 'male' ? 'chinos or light jeans' : 'jeans or cotton pants',
+      outerwear: 'light cardigan or no jacket',
+      accessories: [],
+      footwear: 'sneakers or casual shoes',
     };
+    colors = ['white', 'light blue', 'beige', 'pastel'];
+    style = 'Comfortable casual';
+    description = '선선한 날씨에 완벽한 편안한 스타일';
+  } else if (temperature === 'warm') {
+    outfit = {
+      top: gender === 'male' ? 'short-sleeve shirt or polo' : 'short-sleeve blouse or light top',
+      bottom: gender === 'male' ? 'light cotton pants or shorts' : 'light pants or skirt',
+      accessories: ['sunglasses'],
+      footwear: 'sneakers or sandals',
+    };
+    colors = ['white', 'light blue', 'cream', 'light pink'];
+    style = 'Light summer casual';
+    description = '따뜻한 날씨에 시원하고 가벼운 룩';
+  } else { // hot
+    outfit = {
+      top: gender === 'male' ? 'light t-shirt or tank top' : 'sleeveless top or light dress',
+      bottom: gender === 'male' ? 'shorts or light linen pants' : 'shorts or light skirt',
+      accessories: ['sunglasses', 'sun hat', 'sun cream'],
+      footwear: 'sandals or light sneakers',
+    };
+    colors = ['white', 'sky blue', 'yellow', 'light pastels'];
+    style = 'Minimal summer style';
+    description = '더운 여름 날씨에 최대한 시원한 코디';
+  }
+
+  // 날씨별 추가 아이템
+  if (weather === 'rainy') {
+    outfit.outerwear = (outfit.outerwear || '') + ', waterproof rain jacket';
+    outfit.accessories = [...(outfit.accessories || []), 'umbrella'];
+    outfit.footwear = 'waterproof boots or rain shoes';
+  } else if (weather === 'snowy') {
+    outfit.accessories = [...(outfit.accessories || []), 'snow boots', 'warm gloves'];
+    outfit.footwear = 'insulated snow boots';
+  } else if (weather === 'windy') {
+    outfit.outerwear = (outfit.outerwear || 'windbreaker jacket') + ', wind-resistant outerwear';
+  }
+
+  return {
+    weather,
+    temperature,
+    gender,
+    outfit,
+    colors,
+    style,
+    description,
   };
 }
 
 /**
- * Generate a 4-panel comic story based on a Korean idiom or theme
+ * Build image generation prompt for outfit recommendation
  */
-export async function generateStory(topic: string): Promise<PanelStory> {
-  // 랜덤 스타일 선택
-  const selectedStyle = ART_STYLES[Math.floor(Math.random() * ART_STYLES.length)];
+export function buildOutfitPrompt(recommendation: OutfitRecommendation): string {
+  const weatherLabel = WEATHER_CONDITIONS.find(w => w.value === recommendation.weather)?.label || '';
+  const tempData = TEMPERATURE_RANGES.find(t => t.value === recommendation.temperature);
 
-  const prompt = `
-당신은 신문이나 잡지에 연재되는 4컷 만화 작가입니다.
-주제: "${topic}"
+  const genderDesc = recommendation.gender === 'male'
+    ? 'A young adult Korean male, age 20-30, athletic build, short black hair, friendly face'
+    : 'A young adult Korean female, age 20-30, slim build, medium-length black hair, friendly face';
 
-이 주제로 웃기고 공감가는 4컷 만화 스토리를 만들어주세요.
-4컷 만화는 기승전결 구조로: 설정 → 전개 → 반전/위기 → 펀치라인(웃음 포인트)
+  const { outfit } = recommendation;
 
-중요 규칙:
-1. 캐릭터는 사람이어야 합니다 (동물이나 사물 금지)
-2. 모든 패널에서 같은 캐릭터가 등장해야 합니다
-3. 배경은 일상적인 장소여야 합니다 (집, 사무실, 학교, 카페 등)
-4. 마지막 패널에 반드시 웃음 포인트가 있어야 합니다
+  const prompt = `Professional fashion photography, full body portrait, Korean street fashion style.
 
-아래 JSON 형식으로만 응답하세요:
-{
-  "title": "만화 제목 (한글, 짧고 재미있게)",
-  "character": {
-    "name": "주인공 이름 (한글)",
-    "appearance": "A [age] year old [gender] with [hair color and style], wearing [specific clothes with colors]. [Height/build]. [Any distinctive features]",
-    "personality": "성격 한 줄 설명"
-  },
-  "supportingCharacter": {
-    "name": "조연 이름 (한글)",
-    "appearance": "A [age] year old [gender] with [hair color and style], wearing [specific clothes with colors]"
-  },
-  "setting": "배경 장소 설명 in English (예: A modern Korean office with cubicles and fluorescent lighting)",
-  "panels": {
-    "panel1": {
-      "korean": "첫 번째 패널 상황 설명 (한글)",
-      "dialogue": "대사 (한글, 없으면 빈 문자열)",
-      "action": "what the character is doing in English (예: sitting at desk, looking at computer screen)",
-      "emotion": "character emotion in English (예: bored, tired, curious)"
-    },
-    "panel2": {
-      "korean": "두 번째 패널 상황 설명 (한글)",
-      "dialogue": "대사 (한글)",
-      "action": "character action in English",
-      "emotion": "character emotion in English"
-    },
-    "panel3": {
-      "korean": "세 번째 패널 - 반전이나 문제 발생 (한글)",
-      "dialogue": "대사 (한글)",
-      "action": "character action in English",
-      "emotion": "character emotion in English (예: shocked, surprised, worried)"
-    },
-    "panel4": {
-      "korean": "네 번째 패널 - 펀치라인/웃음 포인트 (한글)",
-      "dialogue": "대사 (한글)",
-      "action": "character action in English",
-      "emotion": "character emotion in English (예: defeated, embarrassed, deadpan)"
-    }
-  }
-}
+CHARACTER: ${genderDesc}
 
-예시 주제별 스토리 구조:
-- "월요병": 1)출근준비 2)회사도착 3)오늘이 월요일임을 깨달음 4)달력보니 화요일인데 더 절망
-- "다이어트": 1)다이어트 결심 2)샐러드 주문 3)옆자리 치킨 냄새 4)치킨 시키는 자신
-`;
+WEATHER: ${weatherLabel}, ${tempData?.description}
 
-  const response = await ai.models.generateContent({
-    model: 'gemini-2.5-flash',
-    contents: prompt,
-  });
+OUTFIT:
+- Top: ${outfit.top}
+- Bottom: ${outfit.bottom}
+${outfit.outerwear ? `- Outerwear: ${outfit.outerwear}` : ''}
+${outfit.accessories && outfit.accessories.length > 0 ? `- Accessories: ${outfit.accessories.join(', ')}` : ''}
+- Footwear: ${outfit.footwear}
 
-  const text = response.candidates?.[0]?.content?.parts?.[0]?.text || '';
+COLOR PALETTE: ${recommendation.colors.join(', ')} tones
 
-  const jsonMatch = text.match(/```json\n([\s\S]*?)\n```/) || text.match(/\{[\s\S]*\}/);
-  const jsonText = jsonMatch ? (jsonMatch[1] || jsonMatch[0]) : text;
+STYLE: ${recommendation.style}
 
-  try {
-    const story = JSON.parse(jsonText);
-    // 선택된 스타일 추가
-    story.style = selectedStyle;
-    return story as PanelStory;
-  } catch (error) {
-    console.error('Failed to parse story JSON:', text);
-    throw new Error('Failed to generate story in correct format');
-  }
-}
-
-/**
- * Build image generation prompt for a specific panel
- */
-export function buildPanelImagePrompt(story: PanelStory, panelNumber: 1 | 2 | 3 | 4): string {
-  const panelKey = `panel${panelNumber}` as keyof typeof story.panels;
-  const panel = story.panels[panelKey];
-  
-  const prompt = `${story.style.prompt}, single comic panel, sequential art style.
-
-CHARACTER: ${story.character.appearance}
-${story.supportingCharacter ? `SUPPORTING CHARACTER: ${story.supportingCharacter.appearance}` : ''}
-
-SETTING: ${story.setting}
-
-SCENE: ${panel.action}
-CHARACTER EXPRESSION: ${panel.emotion}
+SETTING: Clean modern urban background, ${recommendation.weather === 'rainy' ? 'wet street with puddles' : recommendation.weather === 'snowy' ? 'light snow falling' : recommendation.weather === 'sunny' ? 'bright daylight' : 'overcast sky'}
 
 Requirements:
-- Single panel composition, NOT a full comic strip
-- Character must be clearly visible and recognizable
-- Show the emotion clearly on the face
-- Consistent art style throughout
-- No text or speech bubbles in the image
-- Clean, professional comic art quality`;
+- Full body shot from head to toe
+- Professional fashion photography quality
+- Clear view of all clothing items
+- Natural pose, standing or casual stance
+- Warm, friendly expression
+- High quality, detailed textures
+- Realistic clothing folds and materials
+- Proper proportions and anatomy
+- Clean, sharp image
+- Weather-appropriate setting`;
 
   return prompt;
 }
 
 /**
- * Get Korean description for a specific panel
+ * Generate outfit image using Gemini 2.0 Flash
  */
-export function getPanelKorean(story: PanelStory, panelNumber: 1 | 2 | 3 | 4): string {
-  const panelKey = `panel${panelNumber}` as keyof typeof story.panels;
-  return story.panels[panelKey].korean;
-}
-
-/**
- * Get dialogue for a specific panel
- */
-export function getPanelDialogue(story: PanelStory, panelNumber: 1 | 2 | 3 | 4): string {
-  const panelKey = `panel${panelNumber}` as keyof typeof story.panels;
-  return story.panels[panelKey].dialogue;
-}
-
-/**
- * Generate an image using Gemini 2.0 Flash
- */
-export async function generateImage(prompt: string): Promise<string> {
+export async function generateOutfitImage(prompt: string): Promise<string> {
   try {
     const response = await ai.models.generateContent({
       model: 'gemini-2.0-flash-exp',
@@ -238,12 +199,12 @@ export async function generateImage(prompt: string): Promise<string> {
 
   } catch (error: any) {
     console.error('Image generation error:', error);
-    
+
     if (error.message?.includes('not found') || error.message?.includes('not supported')) {
       console.log('Trying alternative model...');
-      return await generateImageFallback(prompt);
+      return await generateOutfitImageFallback(prompt);
     }
-    
+
     throw error;
   }
 }
@@ -251,7 +212,7 @@ export async function generateImage(prompt: string): Promise<string> {
 /**
  * Fallback image generation using Imagen 3
  */
-async function generateImageFallback(prompt: string): Promise<string> {
+async function generateOutfitImageFallback(prompt: string): Promise<string> {
   try {
     const response = await ai.models.generateImages({
       model: 'imagen-3.0-generate-001',
