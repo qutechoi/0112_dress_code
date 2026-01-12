@@ -5,9 +5,12 @@ import {
   WEATHER_CONDITIONS,
   TEMPERATURE_RANGES,
   GENDER_OPTIONS,
+  MALE_STYLES,
+  FEMALE_STYLES,
   type WeatherCondition,
   type TemperatureRange,
   type Gender,
+  type Style,
   type OutfitRecommendation,
 } from '@/lib/types';
 
@@ -15,14 +18,28 @@ export default function Home() {
   const [weather, setWeather] = useState<WeatherCondition>('sunny');
   const [temperature, setTemperature] = useState<TemperatureRange>('mild');
   const [gender, setGender] = useState<Gender>('male');
+  const [age, setAge] = useState<number>(40);
+  const [style, setStyle] = useState<Style>('casual');
   const [loading, setLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string>('');
   const [recommendation, setRecommendation] = useState<OutfitRecommendation | null>(null);
   const [error, setError] = useState('');
 
+  const currentStyles = gender === 'male' ? MALE_STYLES : FEMALE_STYLES;
+
+  const handleAgeChange = (delta: number) => {
+    setAge(prev => Math.max(10, Math.min(80, prev + delta)));
+  };
+
+  const handleGenderChange = (newGender: Gender) => {
+    setGender(newGender);
+    // 성별 변경 시 스타일도 해당 성별의 첫 번째 옵션으로 초기화
+    setStyle('casual');
+  };
+
   const handleGenerate = async () => {
     console.log('🔵 버튼 클릭됨!');
-    console.log('선택된 값:', { weather, temperature, gender });
+    console.log('선택된 값:', { weather, temperature, gender, age, style });
 
     setLoading(true);
     setError('');
@@ -34,7 +51,7 @@ export default function Home() {
       const response = await fetch('/api/generate-image', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ weather, temperature, gender }),
+        body: JSON.stringify({ weather, temperature, gender, age, style }),
       });
 
       console.log('🔵 응답 받음:', response.status);
@@ -83,7 +100,7 @@ export default function Home() {
                 {GENDER_OPTIONS.map((option) => (
                   <button
                     key={option.value}
-                    onClick={() => setGender(option.value)}
+                    onClick={() => handleGenderChange(option.value)}
                     disabled={loading}
                     className={`p-4 rounded-lg border-2 transition-all font-medium ${
                       gender === option.value
@@ -93,6 +110,58 @@ export default function Home() {
                   >
                     <div className="text-2xl mb-1">{option.icon}</div>
                     <div className="text-sm">{option.label.replace(option.icon, '').trim()}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Age Selection */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-3">
+                나이 선택
+              </label>
+              <div className="flex items-center justify-center gap-4">
+                <button
+                  onClick={() => handleAgeChange(-1)}
+                  disabled={loading || age <= 10}
+                  className="w-12 h-12 rounded-lg border-2 border-gray-300 hover:border-indigo-500 hover:bg-indigo-50 text-gray-700 font-bold text-xl transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  -
+                </button>
+                <div className="flex-1 max-w-xs">
+                  <div className="bg-gradient-to-r from-indigo-50 to-purple-50 border-2 border-indigo-300 rounded-lg p-4 text-center">
+                    <span className="text-3xl font-bold text-indigo-700">{age}</span>
+                    <span className="text-lg text-gray-600 ml-1">세</span>
+                  </div>
+                </div>
+                <button
+                  onClick={() => handleAgeChange(1)}
+                  disabled={loading || age >= 80}
+                  className="w-12 h-12 rounded-lg border-2 border-gray-300 hover:border-indigo-500 hover:bg-indigo-50 text-gray-700 font-bold text-xl transition-all disabled:opacity-30 disabled:cursor-not-allowed"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            {/* Style Selection */}
+            <div>
+              <label className="block text-sm font-semibold text-gray-700 mb-3">
+                스타일 선택
+              </label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {currentStyles.map((styleOption) => (
+                  <button
+                    key={styleOption.value}
+                    onClick={() => setStyle(styleOption.value)}
+                    disabled={loading}
+                    className={`p-3 rounded-lg border-2 transition-all text-sm font-medium ${
+                      style === styleOption.value
+                        ? 'border-purple-500 bg-purple-50 text-purple-700'
+                        : 'border-gray-200 hover:border-gray-300 text-gray-700'
+                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  >
+                    {styleOption.label}
                   </button>
                 ))}
               </div>

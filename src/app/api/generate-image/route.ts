@@ -8,14 +8,15 @@ import type {
   WeatherCondition,
   TemperatureRange,
   Gender,
+  Style,
 } from '@/lib/types';
 
 /**
  * POST /api/generate-image
- * Generate outfit image based on weather, temperature, and gender
+ * Generate outfit image based on weather, temperature, gender, age, and style
  *
  * @param request - Request body should contain:
- *   - { weather: WeatherCondition, temperature: TemperatureRange, gender: Gender }
+ *   - { weather: WeatherCondition, temperature: TemperatureRange, gender: Gender, age: number, style: Style }
  * @returns Base64 encoded image data and outfit recommendation
  */
 export async function POST(request: NextRequest) {
@@ -25,26 +26,28 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     console.log('🟢 요청 바디:', body);
 
-    const { weather, temperature, gender } = body as {
+    const { weather, temperature, gender, age, style } = body as {
       weather: WeatherCondition;
       temperature: TemperatureRange;
       gender: Gender;
+      age: number;
+      style: Style;
     };
 
     // Validate input
-    if (!weather || !temperature || !gender) {
+    if (!weather || !temperature || !gender || !age || !style) {
       console.log('❌ 유효성 검사 실패');
       return NextResponse.json(
-        { error: 'Weather, temperature, and gender are required' },
+        { error: 'Weather, temperature, gender, age, and style are required' },
         { status: 400 }
       );
     }
 
-    console.log(`🟢 옷차림 생성 시작: ${gender}, ${weather}, ${temperature}`);
+    console.log(`🟢 옷차림 생성 시작: ${gender}, ${age}세, ${style}, ${weather}, ${temperature}`);
 
     // Generate outfit recommendation
     console.log('🟢 추천 생성 중...');
-    const recommendation = generateOutfitRecommendation(weather, temperature, gender);
+    const recommendation = generateOutfitRecommendation(weather, temperature, gender, age, style);
     console.log('🟢 추천 생성 완료:', recommendation);
 
     // Build prompt for image generation

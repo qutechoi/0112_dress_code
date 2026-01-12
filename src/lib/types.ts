@@ -29,9 +29,37 @@ export const GENDER_OPTIONS = [
   { value: 'female', label: '여성 👩', icon: '👩' },
 ] as const;
 
+/**
+ * Style options by gender
+ */
+export const MALE_STYLES = [
+  { value: 'masculine', label: '남성스러움' },
+  { value: 'urban', label: '도시적' },
+  { value: 'casual', label: '캐주얼' },
+  { value: 'dandy', label: '댄디' },
+  { value: 'street', label: '스트릿' },
+  { value: 'sporty', label: '스포티' },
+  { value: 'soft', label: '부드러움' },
+] as const;
+
+export const FEMALE_STYLES = [
+  { value: 'feminine', label: '여성스러움' },
+  { value: 'cute', label: '귀여움' },
+  { value: 'modern', label: '모던' },
+  { value: 'casual', label: '캐주얼' },
+  { value: 'sexy', label: '섹시함' },
+  { value: 'elegant', label: '우아함' },
+  { value: 'boyish', label: '보이시' },
+  { value: 'street', label: '스트릿' },
+  { value: 'innocent', label: '청순함' },
+] as const;
+
 export type WeatherCondition = typeof WEATHER_CONDITIONS[number]['value'];
 export type TemperatureRange = typeof TEMPERATURE_RANGES[number]['value'];
 export type Gender = typeof GENDER_OPTIONS[number]['value'];
+export type MaleStyle = typeof MALE_STYLES[number]['value'];
+export type FemaleStyle = typeof FEMALE_STYLES[number]['value'];
+export type Style = MaleStyle | FemaleStyle;
 
 /**
  * Outfit recommendation interface
@@ -40,6 +68,8 @@ export interface OutfitRecommendation {
   weather: WeatherCondition;
   temperature: TemperatureRange;
   gender: Gender;
+  age: number;
+  styleType: Style;
   outfit: {
     top: string;
     bottom: string;
